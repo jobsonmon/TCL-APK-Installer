@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TCL APK Installer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>TCL APK Installer</h1>
+  <p class="sub">Envie APKs para sua TCL P7K pela rede Wi-Fi.</p>
+  <label for="address">Endereço mostrado no receptor da TV</label>
+  <input id="address" type="url" placeholder="http://192.168.15.xxx:8765">
+  <button id="check" class="secondary">Testar conexão</button>
+  <div id="connection" class="status">Aguardando endereço da TV.</div>
+  <label for="apk">Arquivo APK</label>
+  <input id="apk" type="file" accept=".apk,application/vnd.android.package-archive">
+  <button id="send">Enviar APK para a TV</button>
+  <progress id="progress" max="100" value="0"></progress>
+  <div id="message" class="status"></div>
+  <p class="note">A instalação será confirmada na TV. Use apenas APKs de fontes confiáveis e mantenha computador e TV na sua rede doméstica.</p>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>

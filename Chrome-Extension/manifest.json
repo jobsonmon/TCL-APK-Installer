@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "TCL APK Installer",
+  "version": "1.0.0",
+  "description": "Envia arquivos APK do Chrome para o receptor instalado na TCL Google TV.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "TCL APK Installer"
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["http://*/*"]
+}
