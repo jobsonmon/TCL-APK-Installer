@@ -39,3 +39,22 @@ O workflow usa Java 17, Gradle 8.2.1 e Android SDK no executor hospedado pelo Gi
 - Não há instalação silenciosa: o Android sempre apresenta confirmação.
 - O receptor não contorna bloqueios de compatibilidade, arquitetura ou assinatura.
 - O APK é fonte de depuração; não é uma versão publicada na Play Store.
+
+
+## Gerenciador de aplicativos (v1.1)
+A extensão agora oferece uma lista de apps que possuem atividade de inicialização (Launcher), com ações para abrir e solicitar desinstalação. A desinstalação sempre abre a confirmação do Android na TV; não é silenciosa. O app receptor precisa ser recompilado e reinstalado com esta versão para disponibilizar `/apps`, `/launch` e `/uninstall`.
+
+### Atualizar pelo GitHub
+Envie/substitua os arquivos atualizados de `TCLAPKReceiver` e `Chrome-Extension` no repositório, incluindo `app/build.gradle`. O workflow existente compilará o novo APK. Baixe o novo artefato e instale-o na TV por cima da versão anterior (mesmo applicationId e assinatura de debug gerada pelo mesmo workflow; mantenha a mesma chave/ambiente de compilação para permitir atualização). Atualize a extensão em `chrome://extensions` usando **Recarregar** e a pasta `Chrome-Extension` atualizada.
+
+### Observações
+- A lista mostra apps que têm atividade de inicialização; componentes internos sem ícone de launcher não aparecem.
+- O Android pode impedir a abertura de alguns apps por restrições próprias.
+- O servidor é HTTP sem autenticação, pensado apenas para rede doméstica confiável. Não exponha a porta 8765 à internet.
+
+
+## Novidades da versão 1.2
+- Ícone próprio do TCL APK Receiver no launcher da TV.
+- Página de envio adaptada para celular: conecte o telefone à mesma rede Wi-Fi, abra no navegador `http://IP-DA-TV:8765`, escolha um APK e toque em Enviar APK para a TV.
+- O envio móvel usa o mesmo receptor; não é necessário instalar outro aplicativo no celular.
+- A instalação do APK continua exigindo confirmação na televisão.

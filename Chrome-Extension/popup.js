@@ -9,20 +9,95 @@ function baseUrl() {
   return u.origin;
 }
 
+async function request(path, options = {}) {
+  const base = baseUrl();
+  const response = await fetch(base + path, {cache: "no-store", ...options});
+  const text = await response.text();
+  let data;
+  try { data = text ? JSON.parse(text) : {}; } catch { data = {message: text}; }
+  if (!response.ok) throw new Error(data.error || data.message || `HTTP ${response.status}`);
+  return data;
+}
+
 async function check() {
   const base = baseUrl();
   await chrome.storage.local.set({receiver: base});
   const r = await fetch(base + "/", {cache:"no-store"});
   if (!r.ok) throw new Error("Resposta HTTP " + r.status);
   const t = await r.text();
-  if (!t.includes("TCL APK Receiver")) throw new Error("O endereço respondeu, mas não parece ser o TCL APK Receiver.");
+  if (!t.includes("TCL APK Receiver")) throw new Error("O endereço não parece ser o TCL APK Receiver.");
   connection.textContent = "Conectado ao receptor da TV.";
+  return true;
 }
 
 $("check").addEventListener("click", async () => {
   connection.textContent = "Testando...";
-  try { await check(); } catch(e) { connection.textContent = "Falha: " + e.message; }
+  try { await check(); await loadApps(); } catch(e) { connection.textContent = "Falha: " + e.message; }
 });
+
+async function loadApps() {
+  const box = $("appsList");
+  $("appsStatus").textContent = "Consultando aplicativos da TV...";
+  box.replaceChildren();
+  try {
+    const apps = await request("/apps");
+    if (!Array.isArray(apps) || apps.length === 0) {
+      $("appsStatus").textContent = "Nenhum aplicativo com ícone de inicialização foi encontrado.";
+      return;
+    }
+    $("appsStatus").textContent = `${apps.length} aplicativo(s) encontrado(s).`;
+    apps.sort((a,b) => (a.name || "").localeCompare(b.name || "", "pt-BR"));
+    for (const app of apps) {
+      const card = document.createElement("div");
+      card.className = "app-card";
+      const info = document.createElement("div");
+      info.className = "app-info";
+      const name = document.createElement("div");
+      name.className = "app-name";
+      name.textContent = app.name || app.package;
+      const pkg = document.createElement("div");
+      pkg.className = "app-package";
+      pkg.textContent = app.package;
+      info.append(name, pkg);
+      const actions = document.createElement("div");
+      actions.className = "app-actions";
+      const open = document.createElement("button");
+      open.className = "small";
+      open.textContent = "Abrir";
+      open.addEventListener("click", () => appAction("/launch", app, "Abrindo " + (app.name || app.package) + "..."));
+      const remove = document.createElement("button");
+      remove.className = "small danger";
+      remove.textContent = "Desinstalar";
+      remove.addEventListener("click", () => {
+        if (confirm(`Solicitar a desinstalação de ${app.name || app.package}? Você precisará confirmar na TV.`)) {
+          appAction("/uninstall", app, "Abrindo confirmação na TV...");
+        }
+      });
+      actions.append(open, remove);
+      card.append(info, actions);
+      box.append(card);
+    }
+  } catch(e) {
+    $("appsStatus").textContent = "Não foi possível listar: " + e.message;
+  }
+}
+
+async function appAction(path, app, pendingText) {
+  $("appsStatus").textContent = pendingText;
+  try {
+    const result = await request(path, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({package: app.package})
+    });
+    $("appsStatus").textContent = result.message || "Comando enviado à TV.";
+    if (path === "/uninstall") setTimeout(loadApps, 5000);
+  } catch(e) {
+    $("appsStatus").textContent = "Erro: " + e.message;
+  }
+}
+
+$("refreshApps").addEventListener("click", loadApps);
 
 $("send").addEventListener("click", async () => {
   message.textContent = "";

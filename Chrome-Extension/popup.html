@@ -9,17 +9,27 @@
 <body>
 <main>
   <h1>TCL APK Installer</h1>
-  <p class="sub">Envie APKs para sua TCL P7K pela rede Wi-Fi.</p>
+  <p class="sub">Gerencie aplicativos e envie APKs para sua TCL P7K.</p>
   <label for="address">Endereço mostrado no receptor da TV</label>
   <input id="address" type="url" placeholder="http://192.168.15.xxx:8765">
   <button id="check" class="secondary">Testar conexão</button>
   <div id="connection" class="status">Aguardando endereço da TV.</div>
-  <label for="apk">Arquivo APK</label>
-  <input id="apk" type="file" accept=".apk,application/vnd.android.package-archive">
-  <button id="send">Enviar APK para a TV</button>
-  <progress id="progress" max="100" value="0"></progress>
-  <div id="message" class="status"></div>
-  <p class="note">A instalação será confirmada na TV. Use apenas APKs de fontes confiáveis e mantenha computador e TV na sua rede doméstica.</p>
+
+  <section class="panel">
+    <div class="section-head"><h2>Aplicativos instalados</h2><button id="refreshApps" class="small secondary">Atualizar lista</button></div>
+    <div id="appsStatus" class="status">Conecte à TV e atualize a lista.</div>
+    <div id="appsList" class="apps"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Enviar novo APK</h2>
+    <label for="apk">Arquivo APK</label>
+    <input id="apk" type="file" accept=".apk,application/vnd.android.package-archive">
+    <button id="send">Enviar APK para a TV</button>
+    <progress id="progress" max="100" value="0"></progress>
+    <div id="message" class="status"></div>
+  </section>
+  <p class="note">Abrir inicia o aplicativo na TV. Desinstalar abre a confirmação oficial do Android na televisão. O envio e os comandos funcionam somente enquanto o receptor estiver aberto na rede local.</p>
 </main>
 <script src="popup.js"></script>
 </body>
